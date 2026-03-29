@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    function isProjectOwner(projectId) {
+      return isAuthenticated() && request.auth.uid == get(/databases/$(database)/documents/projects/$(projectId)).data.userId;
+    }
+
+    // Projects
+    match /projects/{projectId} {
+      allow read: if isOwner(resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId);
+      allow update: if isOwner(resource.data.userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isOwner(resource.data.userId);
+    }
+
+    // Scenes
+    match /projects/{projectId}/scenes/{sceneId} {
+      allow read: if isProjectOwner(projectId);
+      allow create: if isProjectOwner(projectId);
+      allow update: if isProjectOwner(projectId);
+      allow delete: if isProjectOwner(projectId);
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "LongVideo AI Studio",
+  "description": "Generate 3-10 minute AI videos from text, scripts, or images using sequential scene generation and storyboarding.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
